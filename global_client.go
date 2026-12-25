@@ -2,6 +2,7 @@ package s3_locks
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/minio/minio-go/v7"
 	s3_storage "github.com/storage-lock/go-s3-storage"
@@ -39,12 +40,15 @@ func NewS3LockByClientWithOptions(ctx context.Context, client *minio.Client, buc
 
 // GetS3LockFactoryByClient 获取基于 S3 客户端的锁工厂（单例模式）
 func GetS3LockFactoryByClient(ctx context.Context, client *minio.Client, bucketName string) (*storage_lock_factory.StorageLockFactory[*minio.Client], error) {
+	if client == nil {
+		return nil, fmt.Errorf("client can not nil")
+	}
 	return s3ClientBeanFactory.GetOrInit(ctx, client, func(ctx context.Context) (*storage_lock_factory.StorageLockFactory[*minio.Client], error) {
 		cm := s3_storage.NewS3ConnectionManagerFromClient(client)
 		options := s3_storage.NewS3StorageOptions().
 			SetConnectionManager(cm).
 			SetBucketName(bucketName).
-			SetTimeProvider(&s3_storage.LocalTimeProvider{})
+			SetTimeProvider(currentTimeProvider())
 		storage, err := newS3Storage(ctx, options)
 		if err != nil {
 			return nil, err

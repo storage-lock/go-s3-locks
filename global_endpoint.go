@@ -53,7 +53,7 @@ func GetS3LockFactoryByEndpoint(ctx context.Context, config *EndpointConfig) (*s
 		options := s3_storage.NewS3StorageOptions().
 			SetConnectionManager(cm).
 			SetBucketName(config.Bucket).
-			SetTimeProvider(&s3_storage.LocalTimeProvider{})
+			SetTimeProvider(currentTimeProvider())
 		storage, err := newS3Storage(ctx, options)
 		if err != nil {
 			return nil, err

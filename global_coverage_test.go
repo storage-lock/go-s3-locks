@@ -145,14 +145,13 @@ func TestS3Lock_StorageError(t *testing.T) {
 
 	ctx := context.Background()
 
-	// 独立 client 避免命中成功用例的缓存（bean factory 按指针缓存）
-	errClient, err := minio.New("127.0.0.1:9999", &minio.Options{
-		Creds:  credentials.NewStaticV4("boom", "boom", ""),
-		Secure: false,
-	})
-	assert.Nil(t, err)
+	// 独立 client 避免命中成功用例的缓存（bean factory 按指针缓存）。
+	// 本用例的构造桩永远返回错误，不会真的联网，因此这里用一个「未初始化」的
+	// minio.Client 字面量即可——用 minio.New 会去读 127.0.0.1:9999 的
+	// /probe-bucket 探测，在 CI/无网络环境里又变成一次真实 RPC。
+	errClient := &minio.Client{}
 
-	_, err = GetS3LockFactoryByClient(ctx, errClient, "boom-bucket")
+	_, err := GetS3LockFactoryByClient(ctx, errClient, "boom-bucket")
 	assert.NotNil(t, err)
 	_, err = NewS3LockByClient(ctx, errClient, "boom-bucket", "x")
 	assert.NotNil(t, err)
