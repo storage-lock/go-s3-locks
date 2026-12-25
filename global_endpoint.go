@@ -2,6 +2,7 @@ package s3_locks
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/minio/minio-go/v7"
 	s3_storage "github.com/storage-lock/go-s3-storage"
@@ -42,6 +43,9 @@ func NewS3LockByEndpointWithOptions(ctx context.Context, config *EndpointConfig,
 
 // GetS3LockFactoryByEndpoint 获取基于端点的锁工厂（单例模式，endpoint 作缓存 key）
 func GetS3LockFactoryByEndpoint(ctx context.Context, config *EndpointConfig) (*storage_lock_factory.StorageLockFactory[*minio.Client], error) {
+	if config == nil {
+		return nil, fmt.Errorf("config can not nil")
+	}
 	// 用 endpoint+bucket 作为缓存 key
 	cacheKey := config.Endpoint + "/" + config.Bucket
 
